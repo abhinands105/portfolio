@@ -51,6 +51,13 @@
 .sidebar-social-link { color: #9d4edd; }
 .sidebar-theme-button { width: 54px; height: 54px; min-height: 54px; margin-bottom: 20px; border: 1px solid rgba(157, 78, 221, 0.4); border-radius: 50%; background: rgba(157, 78, 221, 0.08); color: #9d4edd; cursor: pointer; }
 
+@media (min-width:1101px) and (max-height:920px) {
+  .sidebar-logo { font-size:34px; margin:14px 0; }
+  .sidebar-menu { gap:4px; }
+  .sidebar-item { height:clamp(45px,6.6vh,58px); }
+  .sidebar-socials { gap:8px; margin-bottom:12px; }
+  .sidebar-theme-button { min-height:40px; height:40px; width:40px; margin-bottom:10px; }
+}
 @media (max-width: 1100px) {
   .sidebar { width: 70px; }
   .sidebar-logo, .sidebar-socials, .sidebar-theme-button { display: none; }

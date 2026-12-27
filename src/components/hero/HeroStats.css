@@ -10,7 +10,7 @@
    GRID
 ========================================== */
 
-.stats-grid{
+.hero-stats .stats-grid{
     display:grid;
     grid-template-columns:repeat(5,minmax(0,1fr));
     gap:16px;
@@ -21,7 +21,7 @@
    CARD
 ========================================== */
 
-.stat-card{
+.hero-stats .stat-card{
     position:relative;
 
     display:flex;
@@ -56,7 +56,7 @@
 
 /* Glow Overlay */
 
-.stat-card::before{
+.hero-stats .stat-card::before{
     content:"";
 
     position:absolute;
@@ -76,7 +76,7 @@
 
 /* Hover */
 
-.stat-card:hover{
+.hero-stats .stat-card:hover{
 
     transform:translateY(-4px);
 
@@ -91,7 +91,7 @@
    TEXT
 ========================================== */
 
-.stat-card h4{
+.hero-stats .stat-card h4{
 
     margin:0 0 6px;
 
@@ -108,7 +108,7 @@
     z-index:2;
 }
 
-.stat-card h3{
+.hero-stats .stat-card h3{
 
     margin:0 0 6px;
 
@@ -123,7 +123,7 @@
     z-index:2;
 }
 
-.stat-card p{
+.hero-stats .stat-card p{
 
     margin:0;
 
@@ -134,32 +134,4 @@
     color:#b8b8c8;
 
     z-index:2;
-}
-
-/* ==========================================
-   TABLET
-========================================== */
-
-@media (max-width:1100px){
-
-    .stats-grid{
-
-        grid-template-columns:repeat(2,1fr);
-
-    }
-
-}
-
-/* ==========================================
-   MOBILE
-========================================== */
-
-@media (max-width:600px){
-
-    .stats-grid{
-
-        grid-template-columns:1fr;
-
-    }
-
 }

@@ -21,7 +21,17 @@ export default function Projects() {
           A new project experience for the actual engineering behind the outputs — dataset collection, cleaning, labeling, model training, inference, experiments and the final image or video results.
         </p>
         <div className="projects-header-actions">
-          <a className="primary-btn" href="#project-library">Explore case studies <FaArrowRight /></a>
+          <button
+            className="primary-btn"
+            type="button"
+            onClick={() => {
+              document
+                .getElementById("project-library")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            Explore case studies <FaArrowRight />
+          </button>
           <Link className="secondary-btn" to="/contact">Work with me</Link>
         </div>
       </header>

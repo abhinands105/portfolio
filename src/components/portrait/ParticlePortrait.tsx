@@ -59,12 +59,10 @@ export default function ParticlePortrait() {
 
             setImageData(data);
 
-            const generated = generateParticles(data);
-
-            console.log("Particles:", generated.positions.length / 3);
 
         };
 
+        return () => { img.onload = null; };
     },[]);
 
     
@@ -91,6 +89,7 @@ export default function ParticlePortrait() {
       particles?.colors ??
       new Float32Array(0);
 
+    const settle = useRef(0);
     useFrame(({ clock }) => {
 
     
@@ -116,6 +115,9 @@ export default function ParticlePortrait() {
 
     
 
+    if (hover.current.active) settle.current = 110;
+    if (settle.current > 0) {
+    settle.current--;
     for (let i = 0; i < pos.length; i += 3) {
 
     // Cursor NOT over portrait
@@ -193,13 +195,12 @@ export default function ParticlePortrait() {
       "position"
     ) as THREE.BufferAttribute;
 
-    (attribute.array as Float32Array).set(
-      particleData.current.positions
-    );
+
 
      
 
     attribute.needsUpdate = true;
+    }
 
     pointsRef.current.position.set(
       0.15,

@@ -40,15 +40,14 @@ export default function Blog() {
   return (
     <div
       style={{
-        maxWidth: "1500px",
         margin: "0 auto",
-        padding: "60px",
+        padding: "3vw 0",
       }}
     >
       <h1
         className="gradient-text"
         style={{
-          fontSize: "64px",
+          fontSize: "clamp(34px, 5vw, 74px)",
           fontWeight: 900,
           marginBottom: "40px",
         }}
@@ -59,7 +58,8 @@ export default function Blog() {
       <div
         style={{
           display: "grid",
-          gap: "25px",
+          gap: "20px",
+          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 380px),1fr))",
         }}
       >
         {blogs.map((blog) => (

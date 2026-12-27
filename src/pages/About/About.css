@@ -1,6 +1,6 @@
 .about-page{
 
-    max-width:1450px;
+    max-width:1900px;
 
     margin:0 auto;
 
@@ -27,7 +27,7 @@
 
 .about-header h1{
 
-    max-width:900px;
+    max-width:1180px;
 
     font-size:60px;
 
@@ -38,7 +38,7 @@
 
 .about-subtitle{
 
-    max-width:760px;
+    max-width:980px;
 
     color:#bcbcbc;
 
@@ -51,9 +51,9 @@
 
     display:grid;
 
-    grid-template-columns:360px 1fr;
+    grid-template-columns:410px minmax(0,1fr);
 
-    gap:40px;
+    gap:52px;
 
     align-items:start;
 }
@@ -150,7 +150,7 @@
    STATS
 =========================================== */
 
-.stats-section{
+.about-page .stats-section{
 
     display:flex;
 
@@ -168,7 +168,7 @@
     gap:10px;
 }
 
-.stats-grid{
+.about-page .stats-grid{
 
     display:grid;
 
@@ -177,7 +177,7 @@
     gap:22px;
 }
 
-.stat-card{
+.about-page .stat-card{
 
     padding:32px;
 
@@ -190,21 +190,21 @@
     cursor:pointer;
 }
 
-.stat-card:hover{
+.about-page .stat-card:hover{
 
     transform:translateY(-8px);
 
     box-shadow:0 20px 40px rgba(157,78,221,.22);
 }
 
-.stat-card h3{
+.about-page .stat-card h3{
 
     font-size:48px;
 
     margin-bottom:12px;
 }
 
-.stat-card h4{
+.about-page .stat-card h4{
 
     margin-bottom:10px;
 
@@ -213,7 +213,7 @@
     font-size:18px;
 }
 
-.stat-card p{
+.about-page .stat-card p{
 
     color:#9ca3af;
 
@@ -222,7 +222,7 @@
 
 @media(max-width:1000px){
 
-.stats-grid{
+.about-page .stats-grid{
 
 grid-template-columns:repeat(2,1fr);
 
@@ -232,7 +232,7 @@ grid-template-columns:repeat(2,1fr);
 
 @media(max-width:650px){
 
-.stats-grid{
+.about-page .stats-grid{
 
 grid-template-columns:1fr;
 
@@ -1179,8 +1179,8 @@ margin-bottom:12px;
    BUTTONS
 ====================================================== */
 
-.primary-btn,
-.secondary-btn{
+.about-page .primary-btn,
+.about-page .secondary-btn{
 
 display:inline-flex;
 
@@ -1208,7 +1208,7 @@ font-size:15px;
 
 }
 
-.primary-btn{
+.about-page .primary-btn{
 
 background:#9d4edd;
 
@@ -1216,7 +1216,7 @@ color:white;
 
 }
 
-.primary-btn:hover{
+.about-page .primary-btn:hover{
 
 background:#b15cff;
 
@@ -1224,7 +1224,7 @@ transform:translateY(-3px);
 
 }
 
-.secondary-btn{
+.about-page .secondary-btn{
 
 background:transparent;
 
@@ -1234,7 +1234,7 @@ border:1px solid rgba(157,78,221,.4);
 
 }
 
-.secondary-btn:hover{
+.about-page .secondary-btn:hover{
 
 background:rgba(157,78,221,.12);
 
@@ -1332,7 +1332,7 @@ transform:translateY(-3px);
 .future-card:hover,
 .expertise-card:hover,
 .achievement-card:hover,
-.stat-card:hover{
+.about-page .stat-card:hover{
 
     box-shadow:0 20px 45px rgba(157,78,221,.18);
 
@@ -1386,7 +1386,7 @@ button,
 a,
 .card,
 .glass,
-.stat-card,
+.about-page .stat-card,
 .expertise-card,
 .achievement-card,
 .future-card,
@@ -1407,16 +1407,16 @@ a,
    BUTTON IMPROVEMENTS
 ====================================================== */
 
-.primary-btn,
-.secondary-btn{
+.about-page .primary-btn,
+.about-page .secondary-btn{
 
     width:100%;
 
     min-height:48px;
 }
 
-.primary-btn svg,
-.secondary-btn svg{
+.about-page .primary-btn svg,
+.about-page .secondary-btn svg{
 
     font-size:18px;
 }
@@ -1425,7 +1425,7 @@ a,
 ====================================================== */
 
 .about-section,
-.stats-section,
+.about-page .stats-section,
 .expertise-section,
 .focus-section,
 .certifications-section,

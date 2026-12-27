@@ -1,9 +1,9 @@
 import { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/layout/Layout";
-import ScrollToTop from "./components/layout/ScrollToTop";
 
 const Home = lazy(() => import("./pages/Home/Home"));
+const World = lazy(() => import("./pages/World/World"));
 const About = lazy(() => import("./pages/About/About"));
 const Skills = lazy(() => import("./pages/Skills/Skills"));
 const Experience = lazy(() => import("./pages/Experience/Experience"));
@@ -18,6 +18,7 @@ export default function RoutesConfig() {
   return (
     <Suspense fallback={null}>
       <Routes>
+        <Route path="world" element={<World />} />
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />

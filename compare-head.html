@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portrait comparison · Abhinand S</title>
+<style>
+  * { box-sizing:border-box }
+  body { background:#070714; color:#f5f1ff; font:15px system-ui; margin:0 auto; max-width:1650px; padding:clamp(12px,2vw,34px) }
+  header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center }
+  h1 { font-size:clamp(22px,2.4vw,36px); margin:0; letter-spacing:-.04em }
+  a { color:#c7b0ff; text-underline-offset:4px }
+  h2 { font:600 13px system-ui; letter-spacing:.09em; text-transform:uppercase; margin:24px 0 10px; color:#d2c2ee }
+  section { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+  figure { margin:0; position:relative; overflow:hidden; border:1px solid #292440; border-radius:15px }
+  canvas { display:block; width:100% }
+  figcaption { position:absolute; top:10px; left:12px; color:#dbccff; font:14px monospace }
+  @media (max-width:700px) {
+    section { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+    figcaption { font-size:11px; top:6px; left:7px }
+    section:last-child { grid-template-columns:1fr }
+  }
+</style>
+<header>
+  <h1>Portrait comparison</h1>
+  <nav><a href="./#/">Portfolio</a> · <a href="portrait-review.html">All 24 angles</a></nav>
+</header>
+<main>Rendering portraits…</main>
+<script type="module">
+  import * as T from "three";
+  import { dotHead, portraitFrame } from "./src/components/portrait/dotHead.ts";
+
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-.95,.95,1.55,-.35,.1,30);
+  camera.position.z = 8;
+  const renderer = new T.WebGLRenderer({antialias:true});
+  renderer.setClearColor(0x090917);
+  renderer.setSize(640,640);
+  const portrait = dotHead(renderViews,portraitFrame);
+  scene.add(portrait.shell);
+
+  function addRow(title, angles, expressions=[]) {
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    const row = document.createElement("section");
+    row.setAttribute("aria-label",title);
+    for (const [index,angle] of angles.entries()) {
+      const frame = document.createElement("figure");
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 640;
+      const label = document.createElement("figcaption");
+      const pose=expressions[index];
+      label.textContent = pose ? pose[0] : angle + "°";
+      portrait.uniforms.expression.value.set(...(pose ? pose.slice(1) : [0,0,0]));
+      portrait.shell.rotation.y = angle*Math.PI/180;
+      renderer.render(scene,camera);
+      canvas.getContext("2d").drawImage(renderer.domElement,0,0);
+      frame.append(canvas,label);
+      row.append(frame);
+    }
+    document.querySelector("main").append(heading,row);
+  }
+
+  function renderViews() {
+    document.querySelector("main").replaceChildren();
+    portrait.uniforms.diameter.value = 3;
+    addRow("Face and jawline",[0,45,83,-30,-65,-85]);
+    addRow("Hair and neckline",[135,180,216]);
+    addRow("Expressions",[0,0,0,35,-30,40],[
+      ["Smile",0,1,0],["Blink",1,0,0],["Frown",0,0,1],
+      ["Smile · 35°",0,1,0],["Blink · −30°",1,0,0],["Frown · 40°",0,0,1]
+    ]);
+    camera.top = camera.right = portraitFrame.span/2;
+    camera.left = camera.bottom = -camera.top;
+    camera.position.y = portraitFrame.centerY;
+    camera.updateProjectionMatrix();
+    portrait.uniforms.diameter.value = 640*.009/portraitFrame.span;
+    addRow("Head and shoulders",[0,30,-60]);
+    portrait.dispose();
+    renderer.dispose();
+  }
+</script>
+</html>

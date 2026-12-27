@@ -1,0 +1,48 @@
+.hologram-stage {
+  position:relative;
+  width:100%;
+  height:100%;
+  container-type:size;
+  isolation:isolate;
+}
+.hologram-stage:fullscreen {
+  background:radial-gradient(ellipse closest-side,#20153c,#060614);
+}
+.hologram-actions {
+  position:absolute;
+  top:4px;
+  right:4px;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  min-height:36px;
+  color:#cdc0e8;
+  font:12px ui-monospace,monospace;
+}
+.hologram-actions button {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  min-width:36px;
+  padding:0 9px;
+  border:1px solid #ae92ef4d;
+  border-radius:12px;
+  background:#14112ad9;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+}
+.hologram-actions svg { font-size:15px; }
+.hologram-actions button:hover { border-color:#b192fd; color:white; }
+@container (max-width:600px) {
+  .hologram-actions span { display:none; }
+}
+@container (max-width:400px) {
+  .hologram-actions { flex-direction:column-reverse; align-items:end; }
+}
+@container (max-width:400px) and (max-height:185px) {
+  .hologram-actions { display:grid; grid-template-columns:auto auto; gap:4px; }
+  .hologram-actions button { padding:0 4px; min-height:30px; min-width:30px; }
+}

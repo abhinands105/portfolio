@@ -1,4 +1,5 @@
 import "./Hero.css";
+import { Link } from "react-router-dom";
 import PortraitCanvas from "../portrait/PortraitCanvas";
 import Terminal from "../terminal/Terminal";
 import HeroStats from "./HeroStats";
@@ -30,13 +31,13 @@ export default function Hero() {
           </p>
 
           <div className="hero-buttons">
-            <a href="/projects" className="primary-btn">
+            <Link to="/projects" className="primary-btn">
               View Projects
-            </a>
+            </Link>
 
-            <a href="/contact" className="secondary-btn">
+            <Link to="/contact" className="secondary-btn">
               Contact Me
-            </a>
+            </Link>
           </div>
 
         </div>

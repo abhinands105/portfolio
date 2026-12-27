@@ -16,7 +16,7 @@ import {
 import { IoGameControllerOutline } from "react-icons/io5";
 import "./Sidebar.css";
 
-const menuItems = [
+export const menuItems = [
   { name: "HOME", path: "/", icon: <FiHome size={22} /> },
   { name: "ABOUT", path: "/about", icon: <FiUser size={22} /> },
   { name: "PROJECTS", path: "/projects", icon: <FiFolder size={22} /> },
@@ -27,7 +27,7 @@ const menuItems = [
   { name: "CONTACT", path: "/contact", icon: <FiMail size={22} /> },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ stop, jump }: { stop?: number; jump?: (index: number) => void }) {
   return (
     <aside className="sidebar">
       {/* Logo */}
@@ -37,12 +37,20 @@ export default function Sidebar() {
 
       {/* Menu */}
       <nav className="sidebar-menu" aria-label="Primary navigation">
-        {menuItems.map((item) => (
+        {menuItems.map((item, index) => (
           <NavLink
             key={item.path}
             to={item.path}
+            onClick={event => {
+              if (!jump || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              jump(index);
+            }}
+            aria-current={stop === index ? "step" : undefined}
+            aria-label={item.name}
+            title={item.name}
             className={({ isActive }) =>
-              `sidebar-item${isActive ? " sidebar-item--active" : ""}`
+              `sidebar-item${isActive || stop === index ? " sidebar-item--active" : ""}`
             }
           >
             {item.icon}

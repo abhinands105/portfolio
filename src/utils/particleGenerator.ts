@@ -1,4 +1,3 @@
-import * as THREE from "three";
 
 export interface ParticleData {
   positions: Float32Array;
@@ -7,22 +6,20 @@ export interface ParticleData {
   colors: Float32Array;
 }
 
-export function generateParticles(imageData: ImageData): ParticleData {
+export function generateParticles(imageData: ImageData, step = 1): ParticleData {
   const pixels = imageData.data;
 
   const width = imageData.width;
   const height = imageData.height;
 
   const positions: number[] = [];
-  const original: number[] = [];
-  const velocities: number[] = [];
   const colors: number[] = [];
 
-  const STEP = 1;
+
   const SCALE = 190;
 
-  for (let y = 0; y < height; y += STEP) {
-    for (let x = 0; x < width; x += STEP) {
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
       const index = (y * width + x) * 4;
 
       const r = pixels[index];
@@ -30,7 +27,7 @@ export function generateParticles(imageData: ImageData): ParticleData {
       const b = pixels[index + 2];
       const a = pixels[index + 3];
  
-      if (a < 20) continue;
+
 
       const brightness = (r + g + b) / 3;
 
@@ -40,33 +37,18 @@ export function generateParticles(imageData: ImageData): ParticleData {
 
       const px = (x - width / 2) / SCALE;
       const py = -(y - height / 2) / SCALE;
-      const pz =
-        (Math.random() - 0.5) * 0.05;
+      const depth = 1 - (px / 2.25) ** 2 - ((py - .45) / 3) ** 2;
+      const pz = .72 * Math.sqrt(Math.max(0, depth)) + (Math.random() - .5) * .07;
 
       positions.push(px, py, pz);
-      original.push(px, py, pz);
-
-      velocities.push(0, 0, 0);
-
-      // Use the actual image color
-      const color = new THREE.Color(
-        r / 255,
-        g / 255,
-        b / 255
-      );
-
-      colors.push(
-        color.r,
-        color.g,
-        color.b
-      );
+      colors.push(r / 255, g / 255, b / 255);
     }
   }
 
   return {
     positions: new Float32Array(positions),
-    original: new Float32Array(original),
-    velocities: new Float32Array(velocities),
+    original: new Float32Array(positions),
+    velocities: new Float32Array(positions.length),
     colors: new Float32Array(colors),
   };
-} 
+}

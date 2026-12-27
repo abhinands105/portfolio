@@ -31,6 +31,7 @@ export default function Terminal() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 680px)").matches) return;
     inputRef.current?.focus({
       preventScroll: true,
     });
@@ -226,11 +227,13 @@ export default function Terminal() {
             spellCheck={false}
             autoComplete="off"
             className="terminal-input-box"
+            aria-label="AI terminal command"
             placeholder="help"
             onChange={(e) =>
               setInput(e.target.value)
             }
             onKeyDown={(e) => {
+              if (e.key === "Escape") e.currentTarget.blur();
               if (e.key === "Enter") {
                 runCommand(input);
               }

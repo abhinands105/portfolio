@@ -1,0 +1,61 @@
+.layout-main { position:relative; isolation:isolate; overflow:clip; }
+.tab-panel {
+  transform-origin:50% 50dvh;
+  display:flow-root;
+}
+.tab-panel[inert] {
+  position:fixed;
+  inset:0 0 var(--dock) var(--rail);
+  overflow:clip;
+  pointer-events:none;
+}
+.layout-main::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(#baaaff0b 1px,transparent 1px),
+             linear-gradient(90deg,#baaaff0b 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:radial-gradient(ellipse at 73% 36%,black,transparent 75%);
+}
+.home-page .hero-portrait {
+  isolation:isolate;
+  background:radial-gradient(ellipse closest-side,#763ddd38,transparent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .page-transition :is(.hero-content,.hero-right,.hero-stats),
+  .page-transition > :not(.home-page) > :is(header,section,div,h1):nth-child(-n+4) {
+    animation:panel-in .46s cubic-bezier(.18,.8,.24,1) .21s backwards;
+  }
+  .page-transition .hero-right,
+  .page-transition > :not(.home-page) > :nth-child(2) { animation-delay:.29s; }
+  .page-transition .hero-stats,
+  .page-transition > :not(.home-page) > :nth-child(3) { animation-delay:.37s; }
+  .page-transition > :not(.home-page) > :nth-child(4) { animation-delay:.45s; }
+  @keyframes panel-in {
+    from { opacity:0; translate:0 36px; rotate:x -7deg; }
+  }
+  @supports (animation-timeline:view()) {
+    .layout-main :is(.project-card,.game-launch-card,.experience-card,.skill-card,.highlight-card,.tech-stack-card,.expertise-card,.glass.neon-border) {
+      animation:enter-view linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 32%;
+    }
+    @keyframes enter-view {
+      from { opacity:.52; translate:0 24px; rotate:x -9deg; }
+    }
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .layout-main :is(.experience-card,.overview-card,.highlight-card,.tech-stack-card,.experience-stat-card,.research-card,.opensource-card,.glass.neon-border,.world-toggle,.navbar-button,.game-tabs button,.hero-buttons a) {
+    transition:transform .28s,box-shadow .28s,border-color .28s,background-color .28s;
+  }
+  .layout-main :is(.experience-card,.overview-card,.highlight-card,.tech-stack-card,.experience-stat-card,.research-card,.opensource-card,.glass.neon-border,.world-toggle,.navbar-button,.game-tabs button,.hero-buttons a):hover {
+    transform:perspective(950px) translateY(-4px) rotateX(4deg) rotateY(-3deg);
+    box-shadow:0 15px 36px #02021270,0 0 24px #914aff25;
+    border-color:#b78aff88;
+  }
+  .layout-main :is(button,.hero-buttons a):active { scale:.96; }
+}

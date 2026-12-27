@@ -1,4 +1,5 @@
 import "./Navbar.css";
+import { FiBox } from "react-icons/fi";
 
 import { useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -42,6 +43,10 @@ export default function Navbar() {
 
             </div>
 
+            <div className="nav-actions">
+            <button className="world-toggle" onClick={() => navigate("/world", { state: { from: pathname } })}>
+                <FiBox /> 3D Tour
+            </button>
             <button
                 className="navbar-button"
                 aria-label="Open contact page"
@@ -56,6 +61,7 @@ export default function Navbar() {
                 />
 
             </button>
+            </div>
 
         </header>
 

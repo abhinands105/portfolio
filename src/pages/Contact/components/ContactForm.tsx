@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
