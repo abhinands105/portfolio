@@ -29,6 +29,19 @@
   background:radial-gradient(ellipse,#7938d544,transparent 68%);
 }
 .hero-portrait { background:none; }
+.hero-portrait .portrait-poster {
+  position:absolute;
+  inset:0;
+  margin:auto;
+  height:88%;
+  width:auto;
+  aspect-ratio:1020/1288;
+  max-width:92%;
+  object-fit:cover;
+  background-size:cover;
+  border-radius:22px;
+  pointer-events:none;
+}
 
 
 .portrait-orbit { position:relative; width:100%; height:100%; cursor:grab; touch-action:pan-y; user-select:none; }

@@ -10,7 +10,8 @@ import {
   FaBrain,
 } from "react-icons/fa";
 
-const profile = `${import.meta.env.BASE_URL}images/PROFILE.png`;
+import profile from "../../../assets/about-portrait.webp";
+import preview from "../../../assets/portrait-preview.webp";
 
 export default function ProfileCard() {
   const [details, setDetails] = useState(false);
@@ -32,6 +33,8 @@ export default function ProfileCard() {
         <div className="identity-frame">
           <div className="identity-sides" data-flipped={details}>
             <img src={profile} alt="Illustrated portrait of Abhinand S on a pink background"
+              fetchPriority="high" style={{backgroundImage:`url(${preview})`,backgroundSize:"cover"}}
+              onError={event=>{if(event.currentTarget.src!==preview)event.currentTarget.src=preview;}}
               width={1020} height={1288} aria-hidden={details} />
             <div className="profile-info" aria-hidden={!details}>
               <h2>Abhinand S</h2>

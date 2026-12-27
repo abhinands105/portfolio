@@ -1,7 +1,7 @@
 import * as T from "three";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
-import original from "../../assets/profile.png";
-import turn from "../../assets/portrait-turn.png";
+import original from "../../assets/face-map.webp";
+import turn from "../../assets/turn-map.webp";
 import frontal from "../../assets/portrait-frontal.jpg";
 import profile from "../../assets/portrait-profile.jpg";
 import { hairBreeze, hairGeometry, hairMaterial } from "./hair";
@@ -460,10 +460,13 @@ export function dotHead(onReady:()=>void, crop?:typeof portraitFrame) {
   const shell=new T.Group();
   // A partially loaded face would show black patches between photographs.
   shell.visible=false;
+  let failed=false;
   const manager=new T.LoadingManager(()=>{
+    if(failed)return;
     shell.visible=true;
     onReady();
   });
+  manager.onError=()=>{failed=true;};
   const loader=new T.TextureLoader(manager);
   const uniforms={
     pointer:{value:new T.Vector2()}, strength:{value:0}, diameter:{value:1.5},
@@ -493,6 +496,7 @@ export function dotHead(onReady:()=>void, crop?:typeof portraitFrame) {
   curls.renderOrder=2;
   shell.add(surface,waves,dust,curls);
   return {shell,uniforms,dispose(){
+    manager.onLoad=()=>{};
     surface.geometry.dispose();
     dust.geometry.dispose();
     curls.geometry.dispose();

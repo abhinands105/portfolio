@@ -6,7 +6,8 @@ import { animateExpressions } from "./expressions";
 import { FiMaximize2, FiMinimize2, FiPause, FiPlay, FiRotateCcw, FiZoomIn, FiZoomOut } from "react-icons/fi";
 import "./PortraitCanvas.css";
 
-function Head({angle,reaction,scale}:{angle:number;reaction:{current:()=>void};scale:number}) {
+type ReadyProps={onReady:(ready:boolean)=>void};
+function Head({angle,reaction,scale,onReady}:ReadyProps & {angle:number;reaction:{current:()=>void};scale:number}) {
   const {size,camera,invalidate,gl}=useThree();
   const [head,setHead]=useState<ReturnType<typeof dotHead>>();
   const [ready,setReady]=useState(false);
@@ -17,6 +18,11 @@ function Head({angle,reaction,scale}:{angle:number;reaction:{current:()=>void};s
     setHead(portrait);
     return portrait.dispose;
   },[invalidate]);
+  useEffect(()=>{
+    if(!ready)return;
+    const frame=requestAnimationFrame(()=>onReady(true));
+    return ()=>cancelAnimationFrame(frame);
+  },[ready,onReady]);
   useEffect(()=>{
     if(!ready || !head || reduced)return;
     return animateExpressions(gl.domElement,head.uniforms,invalidate,reaction);
@@ -94,7 +100,7 @@ function Head({angle,reaction,scale}:{angle:number;reaction:{current:()=>void};s
   return head?<primitive object={head.shell}/>:null;
 }
 
-export default function PortraitCanvas() {
+export default function PortraitCanvas({onReady}:ReadyProps) {
   const reduced=useReducedMotion();
   const [angle,turn]=useState(0);
   const [playing,setPlaying]=useState(false);
@@ -176,7 +182,7 @@ export default function PortraitCanvas() {
     {/* Ignore the temporary perspective transform during tab entry. */}
     <Canvas resize={{offsetSize:true}} frameloop="demand" dpr={[1,1.5]} orthographic camera={{position:[0,0,8]}}
       style={{touchAction:"pan-y"}}>
-      <Head angle={angle} reaction={reaction} scale={compact ? .72 : 1}/>
+      <Head angle={angle} reaction={reaction} scale={compact ? .72 : 1} onReady={onReady}/>
     </Canvas>
     </div>
     <div className="hologram-actions">

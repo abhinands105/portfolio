@@ -1,8 +1,35 @@
 import "./Hero.css";
 import { Link } from "react-router-dom";
-import PortraitCanvas from "../portrait/PortraitCanvas";
+import { Component, lazy, Suspense, useState } from "react";
+import preview from "../../assets/portrait-preview.webp";
+import portrait from "../../assets/about-portrait.webp";
 import Terminal from "../terminal/Terminal";
 import HeroStats from "./HeroStats";
+
+const PortraitCanvas = lazy(() => import("../portrait/PortraitCanvas"));
+
+// Keep the rest of Home usable if the 3D chunk or WebGL fails.
+class PortraitBoundary extends Component<{children: React.ReactNode}, {failed:boolean}> {
+  state = {failed:false};
+  static getDerivedStateFromError() { return {failed:true}; }
+  render() { return this.state.failed ? <PortraitPoster /> : this.props.children; }
+}
+
+function PortraitPoster() {
+  return <img className="portrait-poster" src={portrait} alt="Abhinand Subramanian"
+    style={{backgroundImage:`url(${preview})`}}
+    onError={event=>{if(event.currentTarget.src!==preview)event.currentTarget.src=preview;}} />;
+}
+
+function HeroPortrait() {
+  const [ready,setReady]=useState(false);
+  return <PortraitBoundary>
+    {!ready && <PortraitPoster />}
+    <Suspense fallback={null}>
+      <PortraitCanvas onReady={setReady}/>
+    </Suspense>
+  </PortraitBoundary>;
+}
 
 export default function Hero() {
   return (
@@ -46,7 +73,7 @@ export default function Hero() {
         <div className="hero-right">
 
           <div className="hero-portrait">
-            <PortraitCanvas />
+            <HeroPortrait />
           </div>
 
           <div className="hero-terminal">
