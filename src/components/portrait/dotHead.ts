@@ -456,7 +456,7 @@ function particleTile() {
   return tile;
 }
 
-export function dotHead(onReady:()=>void, crop?:typeof portraitFrame) {
+export function dotHead(onReady:()=>void, crop?:typeof portraitFrame, onFailure?:()=>void) {
   const shell=new T.Group();
   // A partially loaded face would show black patches between photographs.
   shell.visible=false;
@@ -466,7 +466,10 @@ export function dotHead(onReady:()=>void, crop?:typeof portraitFrame) {
     shell.visible=true;
     onReady();
   });
-  manager.onError=()=>{failed=true;};
+  manager.onError=()=>{
+    if(!failed)onFailure?.();
+    failed=true;
+  };
   const loader=new T.TextureLoader(manager);
   const uniforms={
     pointer:{value:new T.Vector2()}, strength:{value:0}, diameter:{value:1.5},
@@ -497,6 +500,7 @@ export function dotHead(onReady:()=>void, crop?:typeof portraitFrame) {
   shell.add(surface,waves,dust,curls);
   return {shell,uniforms,dispose(){
     manager.onLoad=()=>{};
+    manager.onError=()=>{};
     surface.geometry.dispose();
     dust.geometry.dispose();
     curls.geometry.dispose();

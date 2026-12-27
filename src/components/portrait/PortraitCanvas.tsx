@@ -14,10 +14,10 @@ function Head({angle,reaction,scale,onReady}:ReadyProps & {angle:number;reaction
   const target=useRef({x:0,y:0,active:false,dragging:false});
   const reduced=useReducedMotion();
   useEffect(()=>{
-    const portrait=dotHead(()=>{setReady(true);invalidate();},portraitFrame);
+    const portrait=dotHead(()=>{setReady(true);invalidate();},portraitFrame,()=>onReady(false));
     setHead(portrait);
     return portrait.dispose;
-  },[invalidate]);
+  },[invalidate,onReady]);
   useEffect(()=>{
     if(!ready)return;
     const frame=requestAnimationFrame(()=>onReady(true));
