@@ -1,30 +1,17 @@
 import { useMemo, useState } from "react";
 
-import type {
-  QuizQuestion,
-  UserAnswer,
-} from "../types/Question";
+import type { QuizQuestion, UserAnswer } from "../types/Question";
 
-import type {
-  QuizSettings,
-  QuizResult,
-} from "../types/Quiz";
+import type { QuizSettings, QuizResult } from "../types/Quiz";
 
 import { prepareQuiz } from "../utils/shuffle";
 
-import {
-  PASS_PERCENTAGE,
-  XP_PER_CORRECT,
-  XP_PER_PERFECT,
-} from "../utils/constants";
+import { PASS_PERCENTAGE, XP_PER_CORRECT, XP_PER_PERFECT } from "../utils/constants";
 
-export function useQuiz(
-  allQuestions: QuizQuestion[],
-  settings: QuizSettings
-) {
+export function useQuiz(allQuestions: QuizQuestion[], settings: QuizSettings) {
   const questions = useMemo(
     () => prepareQuiz(allQuestions, settings.totalQuestions),
-    [allQuestions, settings]
+    [allQuestions, settings],
   );
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -37,22 +24,11 @@ export function useQuiz(
 
   const currentQuestion = questions[currentIndex];
 
-  const answerQuestion = (
-    selectedAnswer: number,
-    timeTaken = 0
-  ) => {
+  const answerQuestion = (selectedAnswer: number, timeTaken = 0) => {
     if (!currentQuestion) return;
 
-    if (
-      answers.some(
-        (a) => a.questionId === currentQuestion.id
-      )
-    ) {
-      return;
-    }
-
-    const isCorrect =
-      selectedAnswer === currentQuestion.correctAnswer;
+    const previous = answers.find((a) => a.questionId === currentQuestion.id);
+    const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
 
     const answer: UserAnswer = {
       questionId: currentQuestion.id,
@@ -61,10 +37,10 @@ export function useQuiz(
       timeTaken,
     };
 
-    setAnswers((prev) => [...prev, answer]);
+    setAnswers((prev) => [...prev.filter((a) => a.questionId !== currentQuestion.id), answer]);
 
-    if (isCorrect) {
-      setScore((prev) => prev + currentQuestion.points);
+    if (isCorrect !== Boolean(previous?.isCorrect)) {
+      setScore((prev) => prev + (isCorrect ? 1 : -1) * currentQuestion.points);
     }
   };
 
@@ -84,37 +60,24 @@ export function useQuiz(
   };
 
   const restartQuiz = () => {
-    window.location.reload();
+    setCurrentIndex(0);
+    setAnswers([]);
+    setScore(0);
+    setFinished(false);
   };
 
   const result: QuizResult = useMemo(() => {
-    const correct = answers.filter(
-      (a) => a.isCorrect
-    ).length;
+    const correct = answers.filter((a) => a.isCorrect).length;
 
-    const wrong = answers.filter(
-      (a) => !a.isCorrect
-    ).length;
+    const wrong = answers.filter((a) => !a.isCorrect).length;
 
-    const skipped =
-      questions.length - answers.length;
+    const skipped = questions.length - answers.length;
 
-    const totalScore = questions.reduce(
-      (sum, q) => sum + q.points,
-      0
-    );
+    const totalScore = questions.reduce((sum, q) => sum + q.points, 0);
 
-    const percentage =
-      totalScore === 0
-        ? 0
-        : Math.round((score / totalScore) * 100);
+    const percentage = totalScore === 0 ? 0 : Math.round((score / totalScore) * 100);
 
-    const accuracy =
-      questions.length === 0
-        ? 0
-        : Math.round(
-            (correct / questions.length) * 100
-          );
+    const accuracy = questions.length === 0 ? 0 : Math.round((correct / questions.length) * 100);
 
     let xpEarned = correct * XP_PER_CORRECT;
 
@@ -128,8 +91,7 @@ export function useQuiz(
     else if (accuracy >= 90) rank = "AI Architect";
     else if (accuracy >= 80) rank = "Prompt Master";
     else if (accuracy >= 70) rank = "Vision Expert";
-    else if (accuracy >= PASS_PERCENTAGE)
-      rank = "ML Explorer";
+    else if (accuracy >= PASS_PERCENTAGE) rank = "ML Explorer";
 
     return {
       score,
@@ -139,10 +101,7 @@ export function useQuiz(
       wrong,
       skipped,
       totalQuestions: questions.length,
-      totalTime: answers.reduce(
-        (sum, a) => sum + a.timeTaken,
-        0
-      ),
+      totalTime: answers.reduce((sum, a) => sum + a.timeTaken, 0),
       accuracy,
       rank,
       xpEarned,

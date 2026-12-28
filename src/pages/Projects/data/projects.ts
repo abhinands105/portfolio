@@ -42,7 +42,34 @@ export interface Project {
   challenges: string[];
 }
 
+export const farlands = {
+  slug: "farlands",
+  title: "Farlands Expedition Arcade",
+  shortTitle: "Farlands",
+  category: "Games",
+  status: "Live",
+  year: "Browser arcade",
+  tagline: "Race across ice, chart a course through a pirate reef or rescue hikers. Pick a world and play directly in your browser.",
+  description: "Farlands brings 11 expedition games into one map-based arcade. Each world has five levels, with a regional atlas for planning the next move.",
+  heroLabel: "EXPEDITION ARCADE",
+  tech: ["JavaScript","HTML Canvas"],
+  demo: "https://farlands-expedition-arcade.exuberantpumpkin256.chatgpt.site/",
+  metrics: [
+    {label:"Games", value:"11",detail:"Choose an expedition from the world selector."},
+    {label:"Levels", value:"55",detail:"Each world includes five levels."},
+    {label:"Regions", value:"660",detail:"Explore the regional maps across all expeditions."}
+  ],
+  pipeline:["Choose a world","Select a level","Open the atlas","Explore landmarks"],
+  sections:[
+    {id:"navigation",eyebrow:"CONTROLS",title:"Navigate the expedition",body:["Use the arrow keys or WASD to move. On a touch screen, use the direction pad. Open the atlas to travel between regions, then survey a landmark to explore it."]},
+    {id:"worlds",eyebrow:"GAME DESIGN",title:"Eleven worlds, one set of controls",body:["Each game introduces its own objective. The map, level selector and controls stay in the same place so players can switch worlds without relearning navigation."]}
+  ],
+  media:[{type:"image",src:import.meta.env.BASE_URL+"projects/farlands.png",title:"Farlands",caption:"The floating islands of Farlands Expedition Arcade."}],
+  challenges:["Keep map navigation usable on small touch screens as well as keyboards.","Make landmarks and objectives easy to distinguish across worlds."]
+} satisfies Project;
+
 export const projects: Project[] = [
+  farlands,
   {
     slug: "cartoonix",
     title: "CARTOONIX — Prompt-to-Cartoon Generation",
@@ -544,4 +571,4 @@ export const projects: Project[] = [
   },
 ];
 
-export const projectCategories = ["All", "Generative AI", "Video Generation", "Diffusion / LoRA", "Computer Vision", "LLM / RAG", "AI Infrastructure"];
+export const projectCategories = ["All", "Games", "Generative AI", "Video Generation", "Diffusion / LoRA", "Computer Vision", "LLM / RAG", "AI Infrastructure"];

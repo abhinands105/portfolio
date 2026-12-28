@@ -10,7 +10,7 @@ function atEdge(direction: number) {
 }
 
 function canSwitch(event: Event) {
-  if (document.fullscreenElement || event.defaultPrevented) return false;
+  if (document.querySelector(".game-session-shell") || document.fullscreenElement || event.defaultPrevented) return false;
   if (!(event.target instanceof Element) ||
       event.target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"],dialog,.terminal')) return false;
   for (let el: Element | null = event.target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {

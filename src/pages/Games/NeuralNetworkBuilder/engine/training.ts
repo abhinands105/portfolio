@@ -4,283 +4,133 @@ import type { Layer } from "../types/Network";
 import { inference } from "./inference";
 import { binaryCrossEntropy } from "./loss";
 
-import {
-    calculateOutputDeltas,
-    calculateHiddenDeltas,
-    applyLayerDeltas,
-} from "./backprop";
-
+import { calculateOutputDeltas, calculateHiddenDeltas, applyLayerDeltas } from "./backprop";
 
 export async function trainNetwork(
+  layers: Layer[],
 
-    layers: Layer[],
+  dataset: TrainingSample[],
 
-    dataset: TrainingSample[],
+  epochs: number,
 
-    epochs: number,
+  learningRate: number,
 
-    learningRate: number,
+  onUpdate: (layers: Layer[]) => void,
 
-    onUpdate: (layers: Layer[]) => void,
+  onLoss: (loss: number) => void,
 
-    onLoss: (loss: number) => void,
-
-    onEpoch: (epoch: number) => void,
-
+  onEpoch: (epoch: number) => void,
+  signal?: AbortSignal,
 ) {
+  const trainingLayers = structuredClone(layers);
 
-    const trainingLayers =
-        structuredClone(layers);
+  for (let epoch = 0; epoch < epochs && !signal?.aborted; epoch++) {
+    let totalLoss = 0;
 
+    for (const sample of dataset) {
+      // ----------------------------------------
+      // FORWARD PASS
+      // ----------------------------------------
 
-    for (
-        let epoch = 0;
-        epoch < epochs;
-        epoch++
-    ) {
+      const result = inference(trainingLayers, sample.input);
 
-        let totalLoss = 0;
+      const prediction = result.outputs[0];
 
+      // ----------------------------------------
+      // GET LAYERS
+      // ----------------------------------------
 
-        for (const sample of dataset) {
+      const outputLayer = result.network[result.network.length - 1];
 
-            // ----------------------------------------
-            // FORWARD PASS
-            // ----------------------------------------
+      const previousLayer = result.network[result.network.length - 2];
 
-            const result = inference(
-                trainingLayers,
-                sample.input,
-            );
+      // ----------------------------------------
+      // OUTPUT DELTA
+      // ----------------------------------------
 
-            const prediction = result.outputs[0];
+      const outputDeltas = calculateOutputDeltas(outputLayer, sample.target[0]);
 
-           
+      // ----------------------------------------
+      // HIDDEN DELTAS
+      // ----------------------------------------
 
+      const allDeltas = new Map<number, number[]>();
 
-            // ----------------------------------------
-            // GET LAYERS
-            // ----------------------------------------
+      allDeltas.set(result.network.length - 1, outputDeltas);
 
-            const outputLayer =
-                result.network[
-                    result.network.length - 1
-                ];
+      let nextDeltas = outputDeltas;
 
+      for (let layerIndex = result.network.length - 2; layerIndex > 0; layerIndex--) {
+        const hiddenLayer = result.network[layerIndex];
 
-            const previousLayer =
-                result.network[
-                    result.network.length - 2
-                ];
+        const nextLayer = result.network[layerIndex + 1];
 
+        const currentDeltas = calculateHiddenDeltas(hiddenLayer, nextLayer, nextDeltas);
 
-            // ----------------------------------------
-            // OUTPUT DELTA
-            // ----------------------------------------
+        allDeltas.set(layerIndex, currentDeltas);
 
-            const outputDeltas =
-                calculateOutputDeltas(
-                    outputLayer,
-                    sample.target[0],
-                );
+        nextDeltas = currentDeltas;
+      }
 
+      // ----------------------------------------
+      // UPDATE OUTPUT
+      // ----------------------------------------
 
-            // ----------------------------------------
-            // HIDDEN DELTAS
-            // ----------------------------------------
+      applyLayerDeltas(previousLayer, outputLayer, outputDeltas, learningRate);
 
-            const allDeltas =
-                new Map<number, number[]>();
+      // ----------------------------------------
+      // UPDATE HIDDEN LAYERS
+      // ----------------------------------------
 
+      for (let layerIndex = 1; layerIndex < result.network.length - 1; layerIndex++) {
+        const previous = result.network[layerIndex - 1];
 
-            allDeltas.set(
-                result.network.length - 1,
-                outputDeltas,
-            );
+        const hidden = result.network[layerIndex];
 
+        const hiddenDeltas = allDeltas.get(layerIndex);
 
-            let nextDeltas =
-                outputDeltas;
-
-
-            for (
-                let layerIndex =
-                    result.network.length - 2;
-
-                layerIndex > 0;
-
-                layerIndex--
-            ) {
-
-                const hiddenLayer =
-                    result.network[
-                        layerIndex
-                    ];
-
-
-                const nextLayer =
-                    result.network[
-                        layerIndex + 1
-                    ];
-
-
-                const currentDeltas =
-                    calculateHiddenDeltas(
-                        hiddenLayer,
-                        nextLayer,
-                        nextDeltas,
-                    );
-
-
-                allDeltas.set(
-                    layerIndex,
-                    currentDeltas,
-                );
-
-
-                nextDeltas =
-                    currentDeltas;
-            }
-
-
-            // ----------------------------------------
-            // UPDATE OUTPUT
-            // ----------------------------------------
-
-            applyLayerDeltas(
-                previousLayer,
-                outputLayer,
-                outputDeltas,
-                learningRate,
-            );
-
-
-            // ----------------------------------------
-            // UPDATE HIDDEN LAYERS
-            // ----------------------------------------
-
-            for (
-                let layerIndex = 1;
-
-                layerIndex <
-                    result.network.length - 1;
-
-                layerIndex++
-            ) {
-
-                const previous =
-                    result.network[
-                        layerIndex - 1
-                    ];
-
-
-                const hidden =
-                    result.network[
-                        layerIndex
-                    ];
-
-
-                const hiddenDeltas =
-                    allDeltas.get(
-                        layerIndex,
-                    );
-
-
-                if (!hiddenDeltas) {
-                    continue;
-                }
-
-
-                applyLayerDeltas(
-                    previous,
-                    hidden,
-                    hiddenDeltas,
-                    learningRate,
-                );
-            }
-
-
-            // ----------------------------------------
-            // SAVE UPDATED NETWORK
-            // ----------------------------------------
-
-            trainingLayers.splice(
-                0,
-                trainingLayers.length,
-                ...result.network,
-            );
-
-            // ----------------------------------------
-            // LOSS
-            // ----------------------------------------
-
-            totalLoss += binaryCrossEntropy(
-                prediction,
-                sample.target[0],
-            );
-
-
-           
+        if (!hiddenDeltas) {
+          continue;
         }
 
+        applyLayerDeltas(previous, hidden, hiddenDeltas, learningRate);
+      }
 
-        // ----------------------------------------
-        // AVERAGE LOSS
-        // ----------------------------------------
+      // ----------------------------------------
+      // SAVE UPDATED NETWORK
+      // ----------------------------------------
 
-        const averageLoss =
-            totalLoss / dataset.length;
+      trainingLayers.splice(0, trainingLayers.length, ...result.network);
 
+      // ----------------------------------------
+      // LOSS
+      // ----------------------------------------
 
-        if (
-            !Number.isFinite(
-                averageLoss,
-            )
-        ) {
-
-            console.error(
-                "Training produced invalid loss:",
-                averageLoss,
-            );
-
-            break;
-        }
-
-
-        // ----------------------------------------
-        // UI UPDATE
-        // ----------------------------------------
-
-        onEpoch(
-            epoch + 1,
-        );
-
-
-        onLoss(
-            averageLoss,
-        );
-
-
-        onUpdate(
-            structuredClone(
-                trainingLayers,
-            ),
-        );
-
-
-        await new Promise(
-            resolve =>
-                setTimeout(
-                    resolve,
-                    50,
-                ),
-        );
-
-
-        console.log(
-            `Epoch ${epoch + 1}`,
-            "Loss:",
-            averageLoss,
-        );
+      totalLoss += binaryCrossEntropy(prediction, sample.target[0]);
     }
+
+    // ----------------------------------------
+    // AVERAGE LOSS
+    // ----------------------------------------
+
+    const averageLoss = totalLoss / dataset.length;
+
+    if (!Number.isFinite(averageLoss)) {
+      console.error("Training produced invalid loss:", averageLoss);
+
+      break;
+    }
+
+    // ----------------------------------------
+    // UI UPDATE
+    // ----------------------------------------
+
+    onEpoch(epoch + 1);
+
+    onLoss(averageLoss);
+
+    onUpdate(structuredClone(trainingLayers));
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
 }

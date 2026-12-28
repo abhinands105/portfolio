@@ -287,7 +287,7 @@ export default function ProjectDetail() {
                 rel="noreferrer"
               >
                 <FaExternalLinkAlt />
-                Live demo
+                {project.slug === "farlands" ? "Play Arcade" : "Live demo"}
               </a>
             )}
           </div>

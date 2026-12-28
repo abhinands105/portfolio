@@ -36,9 +36,7 @@ export default function QuizPlay({ quiz }: Props) {
           <div>XP Earned: +{result.xpEarned}</div>
         </div>
 
-        <button onClick={() => window.location.reload()}>
-          Play Again
-        </button>
+        <button onClick={() => quiz.restartQuiz()}>Play Again</button>
       </div>
     );
   }
@@ -52,74 +50,56 @@ export default function QuizPlay({ quiz }: Props) {
 
     answerQuestion(selected);
 
-    setTimeout(() => {
-      setSelected(null);
-      nextQuestion();
-    }, 400);
+    setSelected(
+      quiz.answers.find((a) => a.questionId === questions[currentIndex + 1]?.id)?.selectedAnswer ?? null,
+    );
+    nextQuestion();
   };
 
   return (
     <div className="quiz-play glass neon-border">
-
       <div className="progress">
-
         <span>
           Question {currentIndex + 1} / {questions.length}
         </span>
 
-        <progress
-          value={currentIndex + 1}
-          max={questions.length}
-        />
-
+        <progress value={currentIndex + 1} max={questions.length} />
       </div>
 
       <div className="question-card">
-
         <h2>{currentQuestion.question}</h2>
 
         <div className="options">
-
           {currentQuestion.options.map((option, index) => (
-
             <button
               key={index}
-              className={
-                selected === index
-                  ? "selected-option"
-                  : ""
-              }
+              className={selected === index ? "selected-option" : ""}
               onClick={() => setSelected(index)}
             >
               {option}
             </button>
-
           ))}
-
         </div>
-
       </div>
 
       <div className="navigation">
-
         <button
           disabled={currentIndex === 0}
-          onClick={previousQuestion}
+          onClick={() => {
+            setSelected(
+              quiz.answers.find((a) => a.questionId === questions[currentIndex - 1]?.id)
+                ?.selectedAnswer ?? null,
+            );
+            previousQuestion();
+          }}
         >
           Previous
         </button>
 
-        <button
-          disabled={selected === null}
-          onClick={submit}
-        >
-          {currentIndex === questions.length - 1
-            ? "Finish"
-            : "Next"}
+        <button disabled={selected === null} onClick={submit}>
+          {currentIndex === questions.length - 1 ? "Finish" : "Next"}
         </button>
-
       </div>
-
     </div>
   );
 }

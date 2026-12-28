@@ -1,366 +1,285 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { XOR_PRESET } from "../data/presets";
 
-import {
-    DATASETS,
-    type DatasetName,
-} from "../data/datasets";
+import { DATASETS, type DatasetName } from "../data/datasets";
 
 import { createLayer } from "../engine/network";
 import { forwardPass } from "../engine/forwardPass";
 import { trainNetwork } from "../engine/training";
 
-
 export default function useNetwork() {
+  const currentRun = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      currentRun.current?.abort();
+    },
+    [],
+  );
+  function beginRun() {
+    currentRun.current?.abort();
+    const controller = new AbortController();
+    currentRun.current = controller;
+    return controller.signal;
+  }
+  const [network, setNetwork] = useState(XOR_PRESET);
 
-    const [network, setNetwork] =
-        useState(XOR_PRESET);
+  const [loss, setLoss] = useState<number | null>(null);
 
-    const [loss, setLoss] =
-        useState<number | null>(null);
+  const [lossHistory, setLossHistory] = useState<number[]>([]);
 
-    const [lossHistory, setLossHistory] =
-        useState<number[]>([]);
+  const [currentEpoch, setCurrentEpoch] = useState(0);
 
-    const [currentEpoch, setCurrentEpoch] =
-        useState(0);
+  const [learningRate, setLearningRate] = useState(0.1);
 
-    const [learningRate, setLearningRate] =
-        useState(0.1);
+  const [epochs, setEpochs] = useState(1000);
 
-    const [epochs, setEpochs] =
-        useState(1000);
+  const [datasetName, setDatasetName] = useState<DatasetName>("XOR");
 
-    const [datasetName, setDatasetName] =
-        useState<DatasetName>("XOR");
+  const [isTraining, setIsTraining] = useState(false);
 
-    const [isTraining, setIsTraining] =
-        useState(false);
+  const [isPaused, setIsPaused] = useState(false);
 
-    const [isPaused, setIsPaused] =
-        useState(false);
+  // ==================================================
+  // ADD HIDDEN LAYER
+  // ==================================================
 
+  function resetTrainingState() {
+    currentRun.current?.abort();
+    setIsTraining(false);
+    setLoss(null);
+    setLossHistory([]);
+    setCurrentEpoch(0);
+  }
 
-    // ==================================================
-    // ADD HIDDEN LAYER
-    // ==================================================
+  function addHiddenLayer() {
+    const layers = structuredClone(network.layers);
 
-    function resetTrainingState() {
-        setLoss(null);
-        setLossHistory([]);
-        setCurrentEpoch(0);
+    const outputIndex = layers.length - 1;
+
+    const previousLayer = layers[outputIndex - 1];
+
+    const newLayer = createLayer("Hidden", "tanh", 3);
+
+    // Connect previous layer → new hidden layer
+    newLayer.neurons.forEach((neuron) => {
+      neuron.weights = previousLayer.neurons.map(() => Math.random() * 0.2 - 0.1);
+    });
+
+    // Connect new hidden layer → output layer
+    const outputLayer = layers[outputIndex];
+
+    outputLayer.neurons.forEach((neuron) => {
+      neuron.weights = newLayer.neurons.map(() => Math.random() * 0.2 - 0.1);
+    });
+
+    layers.splice(outputIndex, 0, newLayer);
+
+    setNetwork({
+      ...network,
+      layers,
+    });
+
+    resetTrainingState();
+  }
+
+  // ==================================================
+  // ADD NEURON
+  // ==================================================
+
+  function addNeuron(layerId: string) {
+    const layers = structuredClone(network.layers);
+
+    const layerIndex = layers.findIndex((layer) => layer.id === layerId);
+
+    if (layerIndex === -1) return;
+
+    const layer = layers[layerIndex];
+
+    // Add new neuron
+    layer.neurons.push({
+      id: crypto.randomUUID(),
+      value: 0,
+      bias: 0,
+      active: false,
+      weights:
+        layerIndex === 0 ? [] : layers[layerIndex - 1].neurons.map(() => Math.random() * 0.2 - 0.1),
+    });
+
+    // Repair weights in the next layer
+    const nextLayer = layers[layerIndex + 1];
+
+    if (nextLayer) {
+      nextLayer.neurons.forEach((neuron) => {
+        neuron.weights.push(Math.random() * 0.2 - 0.1);
+      });
     }
 
-    function addHiddenLayer() {
+    setNetwork({
+      ...network,
+      layers,
+    });
 
-        const layers = structuredClone(network.layers);
+    resetTrainingState();
+  }
 
-        const outputIndex = layers.length - 1;
+  // ==================================================
+  // REMOVE HIDDEN LAYER
+  // ==================================================
 
-        const previousLayer =
-            layers[outputIndex - 1];
+  function removeLayer(layerId: string) {
+    const layers = structuredClone(network.layers);
 
-        const newLayer = createLayer(
-            "Hidden",
-            "tanh",
-            3
-        );
+    const layerIndex = layers.findIndex((layer) => layer.id === layerId);
 
-        // Connect previous layer → new hidden layer
-        newLayer.neurons.forEach(neuron => {
+    if (layerIndex <= 0 || layerIndex >= layers.length - 1) {
+      return;
+    }
 
-            neuron.weights =
-                previousLayer.neurons.map(
-                    () => Math.random() * 0.2 - 0.1
-                );
+    // Remove selected hidden layer
+    layers.splice(layerIndex, 1);
 
-        });
+    // Reconnect the new adjacent layers
+    const previousLayer = layers[layerIndex - 1];
 
-        // Connect new hidden layer → output layer
-        const outputLayer =
-            layers[outputIndex];
+    const nextLayer = layers[layerIndex];
 
-        outputLayer.neurons.forEach(neuron => {
+    nextLayer.neurons.forEach((neuron) => {
+      neuron.weights = previousLayer.neurons.map(() => Math.random() * 0.2 - 0.1);
+    });
 
-            neuron.weights =
-                newLayer.neurons.map(
-                    () => Math.random() * 0.2 - 0.1
-                );
+    setNetwork({
+      ...network,
+      layers,
+    });
 
-        });
+    resetTrainingState();
+  }
 
-        layers.splice(
-            outputIndex,
-            0,
-            newLayer
-        );
+  // ==================================================
+  // FORWARD PASS
+  // ==================================================
+
+  async function runForwardPass() {
+    const signal = beginRun();
+    setIsTraining(false);
+
+    await forwardPass(
+      network.layers,
+
+      (layers) => {
+        if (signal.aborted) return;
 
         setNetwork({
-            ...network,
-            layers,
+          ...network,
+          layers,
         });
+      },
+    );
+  }
 
-        resetTrainingState();
+  // ==================================================
+  // TRAIN NETWORK
+  // ==================================================
+
+  async function startTraining() {
+    // Prevent two training processes
+    // from running simultaneously.
+    if (isTraining && !currentRun.current?.signal.aborted) {
+      return;
     }
 
+    const signal = beginRun();
+    setIsTraining(true);
 
-    // ==================================================
-    // ADD NEURON
-    // ==================================================
+    setIsPaused(false);
 
-    function addNeuron(layerId: string) {
+    setLoss(null);
 
-        const layers = structuredClone(network.layers);
+    setLossHistory([]);
 
-        const layerIndex = layers.findIndex(
-            layer => layer.id === layerId
-        );
+    setCurrentEpoch(0);
 
-        if (layerIndex === -1) return;
+    try {
+      await trainNetwork(
+        network.layers,
 
-        const layer = layers[layerIndex];
-
-        // Add new neuron
-        layer.neurons.push({
-            id: crypto.randomUUID(),
-            value: 0,
-            bias: 0,
-            active: false,
-            weights:
-                layerIndex === 0
-                    ? []
-                    : layers[layerIndex - 1].neurons.map(
-                        () => Math.random() * 0.2 - 0.1
-                    ),
-        });
-
-        // Repair weights in the next layer
-        const nextLayer = layers[layerIndex + 1];
-
-        if (nextLayer) {
-
-            nextLayer.neurons.forEach(neuron => {
-
-                neuron.weights.push(
-                    Math.random() * 0.2 - 0.1
-                );
-
-            });
-
-        }
-
-        setNetwork({
-            ...network,
-            layers,
-        });
-
-        resetTrainingState();
-        
-    }
-
-
-    // ==================================================
-    // REMOVE HIDDEN LAYER
-    // ==================================================
-
-    function removeLayer(layerId: string) {
-
-        const layers = structuredClone(network.layers);
-
-        const layerIndex = layers.findIndex(
-            layer => layer.id === layerId
-        );
-
-        if (layerIndex <= 0 || layerIndex >= layers.length - 1) {
-            return;
-        }
-
-        // Remove selected hidden layer
-        layers.splice(layerIndex, 1);
-
-        // Reconnect the new adjacent layers
-        const previousLayer =
-            layers[layerIndex - 1];
-
-        const nextLayer =
-            layers[layerIndex];
-
-        nextLayer.neurons.forEach(neuron => {
-
-            neuron.weights =
-                previousLayer.neurons.map(
-                    () => Math.random() * 0.2 - 0.1
-                );
-
-        });
-
-        setNetwork({
-            ...network,
-            layers,
-        });
-
-        resetTrainingState();
-    }
-
-
-    // ==================================================
-    // FORWARD PASS
-    // ==================================================
-
-    async function runForwardPass() {
-
-        await forwardPass(
-
-            network.layers,
-
-            (layers) => {
-
-                setNetwork({
-                    ...network,
-                    layers,
-                });
-
-            },
-
-        );
-    }
-
-
-    // ==================================================
-    // TRAIN NETWORK
-    // ==================================================
-
-    async function startTraining() {
-
-        // Prevent two training processes
-        // from running simultaneously.
-        if (isTraining) {
-            return;
-        }
-
-
-        setIsTraining(true);
-
-        setIsPaused(false);
-
-        setLoss(null);
-
-        setLossHistory([]);
-
-        setCurrentEpoch(0);
-
-
-        try {
-
-            await trainNetwork(
-
-                network.layers,
-
-                DATASETS[
-                    datasetName
-                ].samples,
-
-                epochs,
-
-                learningRate,
-
-
-                // Network update
-                (updatedLayers) => {
-
-                    setNetwork(
-                        previous => ({
-                            ...previous,
-                            layers: updatedLayers,
-                        }),
-                    );
-
-                },
-
-
-                // Loss update
-                (value) => {
-
-                    setLoss(value);
-
-                    setLossHistory(
-                        history => [
-                            ...history,
-                            value,
-                        ],
-                    );
-
-                },
-
-
-                // Epoch update
-                (epoch: number) => {
-
-                    setCurrentEpoch(
-                        epoch,
-                    );
-
-                },
-
-            );
-
-        } catch (error) {
-
-            console.error(
-                "Training failed:",
-                error,
-            );
-
-        } finally {
-
-            setIsTraining(false);
-
-        }
-    }
-
-
-    // ==================================================
-    // RETURN
-    // ==================================================
-
-    return {
-
-        network,
-
-        loss,
-
-        lossHistory,
-
-        currentEpoch,
-
-        learningRate,
+        DATASETS[datasetName].samples,
 
         epochs,
 
-        datasetName,
+        learningRate,
 
-        setDatasetName,
+        // Network update
+        (updatedLayers) => {
+          setNetwork((previous) => ({
+            ...previous,
+            layers: updatedLayers,
+          }));
+        },
 
-        setLearningRate,
+        // Loss update
+        (value) => {
+          setLoss(value);
 
-        setEpochs,
+          setLossHistory((history) => [...history, value]);
+        },
 
-        startTraining,
+        // Epoch update
+        (epoch: number) => {
+          setCurrentEpoch(epoch);
+        },
+        signal,
+      );
+    } catch (error) {
+      console.error("Training failed:", error);
+    } finally {
+      if (currentRun.current?.signal === signal) setIsTraining(false);
+    }
+  }
 
-        addHiddenLayer,
+  // ==================================================
+  // RETURN
+  // ==================================================
 
-        addNeuron,
+  return {
+    network,
 
-        removeLayer,
+    loss,
 
-        runForwardPass,
+    lossHistory,
 
-        isTraining,
+    currentEpoch,
 
-        isPaused,
+    learningRate,
 
-        setIsPaused,
+    epochs,
 
-    };
+    datasetName,
+
+    setDatasetName: (name: DatasetName) => {
+      resetTrainingState();
+      setDatasetName(name);
+    },
+
+    setLearningRate,
+
+    setEpochs,
+
+    startTraining,
+
+    addHiddenLayer,
+
+    addNeuron,
+
+    removeLayer,
+
+    runForwardPass,
+
+    isTraining,
+
+    isPaused,
+
+    setIsPaused,
+  };
 }
