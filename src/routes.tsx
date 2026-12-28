@@ -9,6 +9,7 @@ const Skills = lazy(() => import("./pages/Skills/Skills"));
 const Experience = lazy(() => import("./pages/Experience/Experience"));
 const Projects = lazy(() => import("./pages/Projects/Projects"));
 const ProjectDetail = lazy(() => import("./pages/Projects/ProjectDetail"));
+const Farlands = lazy(() => import("./pages/Games/Farlands"));
 const Games = lazy(() => import("./pages/Games/Games"));
 const Blog = lazy(() => import("./pages/Blog/Blog"));
 const Contact = lazy(() => import("./pages/Contact/Contact"));
@@ -27,6 +28,7 @@ export default function RoutesConfig() {
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:slug" element={<ProjectDetail />} />
           <Route path="games" element={<Games />} />
+          <Route path="games/farlands" element={<Farlands />} />
           <Route path="blog" element={<Blog />} />
           <Route path="contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />

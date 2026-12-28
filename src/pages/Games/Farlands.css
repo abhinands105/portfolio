@@ -1,0 +1,55 @@
+.farlands-stage {
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: clamp(12px, 2vw, 28px) 0;
+}
+.farlands-stage nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.farlands-stage nav :is(a, button) {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 11px 14px;
+  font: 600 14px system-ui;
+  color: #eee8ff;
+  text-decoration: none;
+  background: #17142b;
+  border: 1px solid #524475;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.farlands-stage nav :is(a, button):hover {
+  border-color: #b490ff;
+}
+.farlands-stage iframe {
+  display: block;
+  width: 100%;
+  box-sizing: content-box;
+  height: 78vh;
+  border: 0;
+  outline: 1px solid #51456a;
+  border-radius: 18px;
+  background: #100f20;
+}
+.farlands-stage:fullscreen {
+  overflow: auto;
+  background: #090916;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.farlands-stage:not(:fullscreen) button span:last-child,
+.farlands-stage:fullscreen button span:first-of-type {
+  display: none;
+}
+@media (max-width: 440px) {
+  .farlands-stage nav :is(a, button) {
+    font-size: 13px;
+    padding: 10px 7px;
+    gap: 4px;
+  }
+}

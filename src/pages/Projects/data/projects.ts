@@ -53,7 +53,7 @@ export const farlands = {
   description: "Farlands brings 11 expedition games into one map-based arcade. Each world has five levels, with a regional atlas for planning the next move.",
   heroLabel: "EXPEDITION ARCADE",
   tech: ["JavaScript","HTML Canvas"],
-  demo: "https://farlands-expedition-arcade.exuberantpumpkin256.chatgpt.site/",
+  demo: "/games/farlands",
   metrics: [
     {label:"Games", value:"11",detail:"Choose an expedition from the world selector."},
     {label:"Levels", value:"55",detail:"Each world includes five levels."},

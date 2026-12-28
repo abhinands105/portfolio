@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Farlands • Expedition arcade</title>
+<style>
+*{box-sizing:border-box}body{background:#10171d;color:#f6f1d9;font:16px/1.5 system-ui;margin:auto;max-width:1240px;padding:24px 4%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #34414a;padding-bottom:18px;font:bold 19px monospace;letter-spacing:3px}small,b{color:#b9f18b;font:bold 13px monospace;letter-spacing:1px}h1{font-size:clamp(32px,5vw,64px);letter-spacing:-.045em;margin:32px 0 0;line-height:1.15}p{color:#bcc9cb;margin:10px 0 24px}button{font:inherit;background:#202c34;color:inherit;border:1px solid #394752;border-radius:10px;cursor:pointer;padding:10px 16px;touch-action:manipulation}button:hover,button:focus-visible{border-color:#b9f18b;background:#2b3e42}button:active{transform:translateY(2px)}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px}.card{padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column}.card div{padding:16px 18px}.card strong{display:block;font-size:22px;margin:5px 0}.card span{color:#bcc9cb;font-size:14px}canvas{width:100%;display:block;image-rendering:pixelated}#layout{display:grid;grid-template-columns:1fr 260px;gap:22px;margin-top:18px}#map{border-radius:14px;touch-action:none;align-self:center}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}#pad button{font-size:20px;padding:8px}#msg{min-height:52px;color:#ffda91;margin:10px 0}#action{width:100%;background:#b9f18b;color:#10231b;font-weight:bold}h2{margin:12px 0}aside{background:#18232b;padding:16px;border-radius:14px}aside p{margin:8px 0}#finish{color:#b9f18b} @media(max-width:800px){#layout{grid-template-columns:1fr;gap:8px}aside{padding:10px}#pad{max-width:260px;margin:8px auto}#msg{min-height:0}h2{font-size:20px}body{padding:12px}}
+#location{padding:8px;color:#b9f18b;font-weight:600}#map{cursor:crosshair;background:#111924}button:disabled{opacity:.5;cursor:default}.card:hover canvas{filter:brightness(1.17)}#rule{font-size:15px}#msg{min-height:48px}#pad button{touch-action:none}#play{--accent:#b9f18b}#action,#action:hover{background:var(--accent)}#location,#stats{color:var(--accent)}body[data-world]{background:linear-gradient(135deg,color-mix(in srgb,var(--tone) 46%,#09101a),#090f19 80%);min-height:100vh}
+#levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#levels button{font-size:13px;flex:1;padding:9px;white-space:nowrap}
+#levels [aria-pressed=true]{background:var(--accent);color:#111821;font-weight:bold}
+#map,.card canvas{image-rendering:auto}#map{box-shadow:0 12px 48px #0005;border:1px solid #ffffff22}
+aside{background:color-mix(in srgb,var(--tone) 28%,#101825)}
+body:is([data-world="3"],[data-world="9"],[data-world="1"]) :is(button,aside,#map){border-radius:2px;font-family:monospace}
+body:is([data-world="0"],[data-world="7"],[data-world="4"]) :is(button,aside,#map){border-radius:24px}
+body:is([data-world="2"],[data-world="6"]) h2{font-style:italic;text-transform:uppercase}
+@media(max-width:600px){#levels button{padding:6px;font-size:12px}#location{font-size:12px}#layout{margin-top:4px}}
+html{color-scheme:dark}
+body{box-sizing:border-box;width:100%;max-width:none;background:#100f20;padding:clamp(14px,2.6vw,30px)}
+body[data-world]{min-height:0}
+button:focus-visible{outline:3px solid #b9f18b;outline-offset:3px}
+.card{background:#17192b;border-color:#403e59;border-radius:16px}
+.card:hover{background:#21263e}
+#map{box-sizing:border-box;touch-action:pan-y}
+#layout>div{min-width:0}
+#levels button{white-space:normal;min-width:min(110px,100%);min-height:42px}
+#grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+@media(min-width:1300px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:800px){#levels button{min-width:28%}#map{width:100%;margin:auto}#pad button{min-height:42px}}
+</style></head><body>
+<header>✦ FARLANDS <small id=score></small></header>
+<section id=home><h1>Choose your expedition.</h1><p>11 worlds to explore. 55 levels. 660 regions. Choose a challenge and chart your own route.</p><div id=grid></div></section>
+<section hidden id=play><div class=row><button id=back>← Worlds</button><h2 id=title></h2><button id=restart>↻ Restart</button></div>
+<nav id=levels aria-label="Choose level"></nav><div id=layout><div><div class=row id=location></div><canvas id=map width=800 height=544 aria-label="Expedition map"></canvas></div>
+<aside><b id=stats></b><p id=rule></p><div id=msg role=status></div>
+<div id=pad><span></span><button data-dir=3>↑</button><span></span><button data-dir=2>←</button><button id=look>◎</button><button data-dir=0>→</button><span></span><button data-dir=1>↓</button></div>
+<button id=action>Survey area</button><p id=finish></p><small>WASD / ARROWS · SPACE</small><p>Click to travel. ◎ opens the atlas. Click a region to travel. Select gold ✦ landmarks to explore.</p><div class=row><button id=pause>Pause</button><button id=fresh>New map</button></div></aside></div></section>
+<script src="game.js"></script><script src="gallery.js"></script><script src="art.js"></script><script src="render.js"></script></body></html>

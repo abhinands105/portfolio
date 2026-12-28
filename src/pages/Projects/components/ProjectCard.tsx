@@ -17,13 +17,13 @@ export default function ProjectCard({ project }: Props) {
 
       <div className="project-card-visual">
         {arcade ? (
-          <a href={project.demo} target="_blank" rel="noreferrer">
+          <Link to={project.demo!}>
             <img
               src={project.media[0].src}
               alt="Play Farlands Expedition Arcade"
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
-          </a>
+          </Link>
         ) : (
           <>
             <div className="visual-grid" />
@@ -64,9 +64,9 @@ export default function ProjectCard({ project }: Props) {
             {project.status}
           </span>
           {arcade ? (
-            <a className="primary-btn" href={project.demo} target="_blank" rel="noreferrer">
+            <Link className="primary-btn" to={project.demo!}>
               Play Arcade
-            </a>
+            </Link>
           ) : (
             <Link to={`/projects/${project.slug}`} className="primary-btn">
               Case Study <FaArrowRight />

@@ -350,7 +350,7 @@ export default function Games() {
           <h2>{farlands.title}</h2>
           <p>11 games · 55 levels · 660 regions</p>
         </div>
-        <a href={farlands.demo} className="primary-btn" target="_blank" rel="noopener noreferrer">
+        <a href={`#${farlands.demo}`} className="primary-btn">
           Play Arcade
         </a>
       </section>

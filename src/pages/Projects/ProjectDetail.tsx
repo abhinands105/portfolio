@@ -279,7 +279,7 @@ export default function ProjectDetail() {
               </a>
             )}
 
-            {project.demo && (
+            {project.demo && (project.slug === "farlands" ? <Link className="primary-btn" to={project.demo}>Play Arcade</Link> :
               <a
                 className="primary-btn"
                 href={project.demo}
@@ -287,7 +287,7 @@ export default function ProjectDetail() {
                 rel="noreferrer"
               >
                 <FaExternalLinkAlt />
-                {project.slug === "farlands" ? "Play Arcade" : "Live demo"}
+                Live demo
               </a>
             )}
           </div>
