@@ -70,7 +70,15 @@ export function Drone() {
   );
 }
 
-export function GameArt({ game, seed = 0 }: { game: GameId; seed?: number }) {
+export function GameArt({
+  game,
+  seed = 0,
+  children,
+}: {
+  game: GameId;
+  seed?: number;
+  children?: React.ReactNode;
+}) {
   const id = useId().replace(/:/g, "");
   const paint = (name: string) => "url(#" + id + name + ")";
   const color = colors[game];
@@ -523,7 +531,7 @@ export function GameArt({ game, seed = 0 }: { game: GameId; seed?: number }) {
           />
           <g transform="translate(220 94)">
             <g className="art-parallax">
-              <g className="art-object">{subject()}</g>
+              <g className="art-object">{children ?? subject()}</g>
             </g>
           </g>
         </>

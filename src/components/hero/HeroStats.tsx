@@ -1,5 +1,7 @@
+import { Bot, Layers, Database, Code2, BrainCircuit } from "lucide-react";
 import "./HeroStats.css";
 
+const marks = [Bot, Layers, Database, Code2, BrainCircuit];
 const stats = [
   {
     label: "AI",
@@ -31,13 +33,18 @@ const stats = [
 export default function HeroStats() {
   return (
     <div className="stats-grid">
-      {stats.map((item) => (
-        <div className="stat-card" key={item.label}>
-          <h4>{item.label}</h4>
-          <h3>{item.value}</h3>
-          <p>{item.text}</p>
-        </div>
-      ))}
+      {stats.map((item, i) => {
+        const Mark = marks[i];
+        return (
+          <div className="stat-card" key={item.label}>
+            <h4 aria-hidden="true">
+              <Mark size={22} />
+            </h4>
+            <h3>{item.value}</h3>
+            <p>{item.text}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

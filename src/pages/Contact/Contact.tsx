@@ -1,3 +1,4 @@
+import Scene from "../../components/Scene";
 import "./Contact.css";
 
 import ContactForm from "./components/ContactForm";
@@ -10,22 +11,23 @@ export default function Contact() {
       {/* ================= HERO ================= */}
 
       <section className="contact-hero">
-        <span className="section-badge">
-          Let's Connect
-        </span>
+        <div className="scene-hero">
+          <div className="scene-copy">
+            <span className="section-badge">Let's Connect</span>
 
-        <h1>
-          Get In
-          <span> Touch</span>
-        </h1>
+            <h1>
+              Get In
+              <span> Touch</span>
+            </h1>
 
-        <p>
-          Whether you're looking for an AI Engineer, Machine Learning
-          Developer, Generative AI Specialist, or want to collaborate on
-          research, open-source projects, or innovative AI products,
-          I'd love to hear from you.
-        </p>
-
+            <p>
+              Whether you're looking for an AI Engineer, Machine Learning Developer, Generative AI
+              Specialist, or want to collaborate on research, open-source projects, or innovative AI
+              products, I'd love to hear from you.
+            </p>
+          </div>
+          <Scene theme="contact" />
+        </div>
         <div className="contact-stats">
           <div className="contact-stat-card">
             <h2>24h</h2>
@@ -68,16 +70,12 @@ export default function Contact() {
           <h2>Let's Build Something Amazing Together</h2>
 
           <p>
-            I'm passionate about Artificial Intelligence, Computer Vision,
-            Generative AI, Large Language Models, and building scalable
-            intelligent systems that solve real-world problems.
+            I'm passionate about Artificial Intelligence, Computer Vision, Generative AI, Large Language
+            Models, and building scalable intelligent systems that solve real-world problems.
           </p>
 
           <div className="cta-buttons">
-            <a
-              href="mailto:abhinands105@gmail.com"
-              className="primary-btn"
-            >
+            <a href="mailto:abhinands105@gmail.com" className="primary-btn">
               Email Me
             </a>
 

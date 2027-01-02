@@ -1,7 +1,16 @@
+import Scene from "../../../components/Scene";
 import { FaArrowRight, FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import type { Project } from "../data/projects";
 
+const covers = {
+  cartoonix: "diffusion",
+  spiderverse: "film",
+  pixellora: "agent",
+  "violence-detection": "detection",
+  "rag-chatbot": "rag",
+  "ai-model-management": "tycoon",
+} as const;
 interface Props {
   project: Project;
 }
@@ -25,12 +34,7 @@ export default function ProjectCard({ project }: Props) {
             />
           </Link>
         ) : (
-          <>
-            <div className="visual-grid" />
-            <span className="visual-kicker">{project.heroLabel}</span>
-            <strong>{project.shortTitle}</strong>
-            <span className="visual-arrow">↗</span>
-          </>
+          <Scene theme={covers[project.slug as keyof typeof covers] ?? "prompt"} />
         )}
       </div>
 

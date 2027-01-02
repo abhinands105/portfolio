@@ -1,3 +1,5 @@
+import Scene from "../../components/Scene";
+import "./Blog.css";
 export default function Blog() {
   const blogs = [
     {
@@ -11,125 +13,77 @@ export default function Blog() {
       title: "Training LoRAs for Cartoon Style Generation",
       date: "2026",
       category: "Generative AI",
-      description:
-        "Lessons learned while training custom LoRAs using SDXL, Kohya and curated datasets.",
+      description: "Lessons learned while training custom LoRAs using SDXL, Kohya and curated datasets.",
     },
     {
       title: "Creating a Multimodal RAG System",
       date: "2026",
       category: "RAG",
-      description:
-        "Using FAISS, Qwen-VL and local LLMs to build image-aware retrieval systems.",
+      description: "Using FAISS, Qwen-VL and local LLMs to build image-aware retrieval systems.",
     },
     {
       title: "Pinterest Dataset Collection at Scale",
       date: "2025",
       category: "Data Engineering",
-      description:
-        "Automating image collection and duplicate removal for large AI datasets.",
+      description: "Automating image collection and duplicate removal for large AI datasets.",
     },
     {
       title: "Future of Generative AI Products",
       date: "2025",
       category: "AI",
-      description:
-        "Exploring opportunities in AI SaaS, Agentic AI and multimodal systems.",
+      description: "Exploring opportunities in AI SaaS, Agentic AI and multimodal systems.",
     },
   ];
 
+  const notes = [
+    [
+      "Start with shots, not individual frames. A three-second pan can yield dozens of nearly identical images. Sample a few frames from each shot, then compare nearby candidates to keep changes in pose, lighting and composition.",
+      "Keep each shot in one dataset split. If adjacent frames land in training and validation, a model can appear to generalize simply because it has already seen the same scene. Review a contact sheet from each split before training.",
+    ],
+    [
+      "A useful style dataset varies the subject while keeping the visual treatment consistent. If every example features a red jacket, the model may learn that red jackets are part of the style.",
+      "Caption recurring objects explicitly. Compare checkpoints with the same seed and prompts, including one subject missing from the dataset. Look for consistent line work and shading without losing control of the subject.",
+    ],
+    [
+      "A chart can answer a question that its surrounding text never mentions. Keep a page identifier with each image, its caption and the nearby text so retrieval can reunite them.",
+      "Index text embeddings in FAISS, retrieve the closest passages and pass the linked images to a vision-language model. Test with questions that require reading axis labels, then check whether the answer cites the correct page.",
+    ],
+    [
+      "Start with images you have permission to use and preserve their source and license alongside each file. A manifest lets a collection job resume without downloading the same files twice.",
+      "Exact file checks catch copies, while visual similarity can flag resized versions. Review borderline pairs before merging them. A small change in text or a diagram label may be the most important difference.",
+    ],
+    [
+      "Consider an assistant that turns a sketch into a product mockup. The first render is only one step. The user may want to change the material while preserving the shape, camera angle and lighting.",
+      "A useful product keeps a history of inputs and edits, lets the user compare alternatives and makes it easy to undo a change. Measure how many edits it takes to reach an acceptable result alongside generation speed.",
+    ],
+  ];
+  const themes = ["film", "diffusion", "rag", "tycoon", "agent"] as const;
   return (
-    <div
-      style={{
-        margin: "0 auto",
-        padding: "3vw 0",
-      }}
-    >
-      <h1
-        className="gradient-text"
-        style={{
-          fontSize: "clamp(34px, 5vw, 74px)",
-          fontWeight: 900,
-          marginBottom: "40px",
-        }}
-      >
-        Blog & Insights
-      </h1>
-
-      <div
-        style={{
-          display: "grid",
-          gap: "20px",
-          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 380px),1fr))",
-        }}
-      >
-        {blogs.map((blog) => (
-          <div
-            key={blog.title}
-            className="glass neon-border"
-            style={{
-              padding: "30px",
-              borderRadius: "24px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginBottom: "15px",
-              }}
-            >
-              <span
-                style={{
-                  color: "#c77dff",
-                  fontSize: "14px",
-                  letterSpacing: "1px",
-                }}
-              >
-                {blog.category}
-              </span>
-
-              <span
-                style={{
-                  color: "#888",
-                }}
-              >
-                {blog.date}
-              </span>
+    <main className="journal">
+      <h1 className="gradient-text">Blog & Insights</h1>
+      <div className="journal-grid">
+        {blogs.map((post, i) => (
+          <article className="glass" key={post.title}>
+            <Scene theme={themes[i]} />
+            <div className="journal-copy">
+              <small>
+                {post.category} · {post.date}
+              </small>
+              <h2>{post.title}</h2>
+              <p>{post.description}</p>
+              <details>
+                <summary>
+                  <span>Read article ↓</span>
+                  <span>Close article ↑</span>
+                </summary>
+                {notes[i].map((text) => (
+                  <p key={text}>{text}</p>
+                ))}
+              </details>
             </div>
-
-            <h2
-              style={{
-                marginBottom: "15px",
-              }}
-            >
-              {blog.title}
-            </h2>
-
-            <p
-              style={{
-                color: "#cfcfcf",
-                lineHeight: 1.8,
-                marginBottom: "20px",
-              }}
-            >
-              {blog.description}
-            </p>
-
-            <button
-              style={{
-                padding: "10px 18px",
-                borderRadius: "12px",
-                border: "1px solid rgba(157,78,221,.3)",
-                background: "rgba(157,78,221,.1)",
-                color: "#fff",
-                cursor: "pointer",
-              }}
-            >
-              Read Article →
-            </button>
-          </div>
+          </article>
         ))}
       </div>
-    </div>
+    </main>
   );
 }

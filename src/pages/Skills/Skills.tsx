@@ -1,3 +1,4 @@
+import Scene from "../../components/Scene";
 import { useState } from "react";
 import "./Skills.css";
 
@@ -14,21 +15,23 @@ export default function Skills() {
       {/* ================= HERO ================= */}
 
       <section className="skills-hero">
-        <span className="section-badge">Technical Expertise</span>
+        <div className="scene-hero">
+          <div className="scene-copy">
+            <span className="section-badge">Technical Expertise</span>
 
-        <h1>
-          Skills &
-          <span> Technology Stack</span>
-        </h1>
+            <h1>
+              Skills &<span> Technology Stack</span>
+            </h1>
 
-        <p>
-          My expertise spans Artificial Intelligence, Machine Learning,
-          Computer Vision, Generative AI, Large Language Models, Retrieval
-          Augmented Generation, and modern software development. I enjoy
-          building intelligent systems that solve real-world problems through
-          scalable AI solutions.
-        </p>
-
+            <p>
+              My expertise spans Artificial Intelligence, Machine Learning, Computer Vision, Generative
+              AI, Large Language Models, Retrieval Augmented Generation, and modern software development.
+              I enjoy building intelligent systems that solve real-world problems through scalable AI
+              solutions.
+            </p>
+          </div>
+          <Scene theme="skills" />
+        </div>
         <div className="skills-overview">
           <div className="overview-card">
             <h3>25+</h3>
@@ -57,10 +60,7 @@ export default function Skills() {
       <section className="skills-section">
         <h2>Browse Skills</h2>
 
-        <SkillCategories
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-        />
+        <SkillCategories selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} />
 
         <SkillGrid selectedCategory={selectedCategory} />
       </section>
@@ -71,45 +71,21 @@ export default function Skills() {
         <h2>Core Proficiency</h2>
 
         <div className="progress-grid">
-          <SkillProgress
-            title="Python"
-            percentage={95}
-          />
+          <SkillProgress title="Python" percentage={95} />
 
-          <SkillProgress
-            title="Generative AI"
-            percentage={95}
-          />
+          <SkillProgress title="Generative AI" percentage={95} />
 
-          <SkillProgress
-            title="Stable Diffusion"
-            percentage={94}
-          />
+          <SkillProgress title="Stable Diffusion" percentage={94} />
 
-          <SkillProgress
-            title="PyTorch"
-            percentage={92}
-          />
+          <SkillProgress title="PyTorch" percentage={92} />
 
-          <SkillProgress
-            title="Computer Vision"
-            percentage={90}
-          />
+          <SkillProgress title="Computer Vision" percentage={90} />
 
-          <SkillProgress
-            title="TensorFlow"
-            percentage={88}
-          />
+          <SkillProgress title="TensorFlow" percentage={88} />
 
-          <SkillProgress
-            title="LLMs & RAG"
-            percentage={90}
-          />
+          <SkillProgress title="LLMs & RAG" percentage={90} />
 
-          <SkillProgress
-            title="FastAPI"
-            percentage={85}
-          />
+          <SkillProgress title="FastAPI" percentage={85} />
         </div>
       </section>
 
